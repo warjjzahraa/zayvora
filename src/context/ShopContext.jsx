@@ -8,6 +8,8 @@ import {
   useState,
 } from "react";
 
+import { supabase } from "../lib/supabaseClient";
+
 const ShopContext = createContext(null);
 
 function readStorage(key, fallback) {
@@ -19,6 +21,23 @@ function readStorage(key, fallback) {
   }
 }
 
+function formatProduct(product) {
+  return {
+    ...product,
+    price: Number(product.price) || 0,
+    notes: Array.isArray(product.notes)
+      ? product.notes
+      : product.notes
+        ? [product.notes]
+        : [],
+    collection: (
+      product.collection ||
+      product.category ||
+      ""
+    ).toLowerCase(),
+  };
+}
+
 export function ShopProvider({ children }) {
   const [cart, setCart] = useState(() =>
     readStorage("zayvora-cart", [])
@@ -27,6 +46,35 @@ export function ShopProvider({ children }) {
   const [wishlist, setWishlist] = useState(() =>
     readStorage("zayvora-wishlist", [])
   );
+
+  // Products from Supabase
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState("");
+
+  const fetchProducts = useCallback(async () => {
+    setProductsLoading(true);
+    setProductsError("");
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Products fetch error:", error.message);
+      setProductsError(error.message);
+      setProductsLoading(false);
+      return;
+    }
+
+    setProducts((data || []).map(formatProduct));
+    setProductsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -70,18 +118,14 @@ export function ShopProvider({ children }) {
 
   const changeQuantity = useCallback((id, amount) => {
     setCart((current) =>
-      current
-        .map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                quantity: Math.max(
-                  1,
-                  item.quantity + amount
-                ),
-              }
-            : item
-        )
+      current.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              quantity: Math.max(1, item.quantity + amount),
+            }
+          : item
+      )
     );
   }, []);
 
@@ -123,14 +167,18 @@ export function ShopProvider({ children }) {
   const subtotal = useMemo(
     () =>
       cart.reduce(
-        (total, item) =>
-          total + item.price * item.quantity,
+        (total, item) => total + item.price * item.quantity,
         0
       ),
     [cart]
   );
 
   const value = {
+    products,
+    productsLoading,
+    productsError,
+    refreshProducts: fetchProducts,
+
     cart,
     wishlist,
     cartCount,

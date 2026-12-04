@@ -1,0 +1,131 @@
+
+.admin-login-page,
+.admin-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #14263d;
+  font-family: "DM Sans", sans-serif;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 48px 38px;
+  background: #fff8f5;
+  text-align: center;
+  border: 1px solid rgba(232, 191, 194, 0.6);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+}
+
+.admin-login-eyebrow {
+  color: #ad7d83;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.admin-login-card h1,
+.admin-loading h2 {
+  color: #14263d;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 48px;
+  letter-spacing: 3px;
+  margin: 18px 0 4px;
+}
+
+.admin-login-card h1 span,
+.admin-loading h2 span {
+  color: #b77d86;
+}
+
+.admin-login-subtitle {
+  color: #536a80;
+  letter-spacing: 4px;
+  font-size: 11px;
+  margin-bottom: 35px;
+}
+
+.admin-login-card form {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 12px;
+}
+
+.admin-login-card label {
+  color: #14263d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-login-card input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d8c9c7;
+  background: transparent;
+  color: #14263d;
+  outline: none;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.admin-login-card input:focus {
+  border-color: #ad7d83;
+}
+
+.admin-login-card button {
+  padding: 16px;
+  margin-top: 10px;
+  border: none;
+  background: #14263d;
+  color: #fff8f5;
+  letter-spacing: 2px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-login-card button:hover {
+  background: #ad7d83;
+  transform: translateY(-2px);
+}
+
+.admin-login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.admin-login-error {
+  color: #b3261e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-login-card > a {
+  display: inline-block;
+  margin-top: 28px;
+  color: #536a80;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.admin-login-card > a:hover {
+  color: #ad7d83;
+}
+
+.admin-loading {
+  flex-direction: column;
+  color: #fff8f5;
+}
+
+.admin-loading h2 {
+  color: #fff8f5;
+}
+
+.admin-loading p {
+  letter-spacing: 2px;
+  font-size: 12px;
+}

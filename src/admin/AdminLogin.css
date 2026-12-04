@@ -1,0 +1,185 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+.admin-login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+  background: #14263d;
+  color: #fff8f5;
+  font-family: 'DM Sans', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 48px 38px;
+  background: #fff8f5;
+  color: #182b42;
+  border: 1px solid rgba(232, 191, 194, 0.6);
+  border-radius: 18px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.25);
+}
+
+.login-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  letter-spacing: 5px;
+}
+
+.login-brand span {
+  color: #b77d86;
+}
+
+.login-overline {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: #ad7d83;
+  margin: 5px 0 28px;
+}
+
+.login-lock {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2e4e3;
+  color: #ad7d83;
+}
+
+.admin-login-card h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.login-description {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0 30px;
+}
+
+.admin-login-card label {
+  display: block;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e6d9d5;
+  border-radius: 8px;
+  background: white;
+  padding: 0 13px;
+}
+
+.password-wrapper:focus-within {
+  border-color: #ad7d83;
+  box-shadow: 0 0 0 3px rgba(173,125,131,0.12);
+}
+
+.password-wrapper input {
+  width: 100%;
+  min-width: 0;
+  padding: 15px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #182b42;
+  font-family: inherit;
+}
+
+.password-toggle {
+  border: none;
+  background: transparent;
+  color: #ad7d83;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.admin-login-button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 22px;
+  background: #14263d;
+  color: #fff8f5;
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.admin-login-button:hover {
+  background: #ad7d83;
+  transform: translateY(-3px);
+}
+
+.admin-login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  color: #b42318;
+  font-size: 12px;
+  text-align: left;
+}
+
+.login-secure {
+  margin: 25px 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  color: #ad7d83;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.login-decoration {
+  position: absolute;
+  border: 1px solid rgba(232,191,194,0.15);
+  border-radius: 50%;
+}
+
+.login-decoration-one {
+  width: 550px;
+  height: 550px;
+  top: -300px;
+  left: -200px;
+}
+
+.login-decoration-two {
+  width: 650px;
+  height: 650px;
+  bottom: -400px;
+  right: -250px;
+}
+
+@media (max-width: 480px) {
+  .admin-login-card {
+    padding: 38px 24px;
+  }
+}
