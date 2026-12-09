@@ -13,13 +13,18 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [authError, setAuthError] = useState(null);
+  const [profile, setProfile] = useState(null);
 
+  const [loading, setLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(false);
+
+  const [authError, setAuthError] = useState(null);
+  const [profileError, setProfileError] = useState(null);
+
+  // Listen to login and logout
   useEffect(() => {
     let active = true;
 
-    // Listen for login, logout and session changes
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(
@@ -33,14 +38,12 @@ export function AuthProvider({ children }) {
       }
     );
 
-    // Get existing session
     async function loadSession() {
       const { data, error } = await supabase.auth.getSession();
 
       if (!active) return;
 
       if (error) {
-        console.error("Session error:", error.message);
         setAuthError(error.message);
       }
 
@@ -57,7 +60,73 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // Logout function
+  // Load or create the logged-in user's profile
+  useEffect(() => {
+    let active = true;
+
+    async function loadProfile() {
+      if (!user) {
+        setProfile(null);
+        setProfileLoading(false);
+        setProfileError(null);
+        return;
+      }
+
+      setProfileLoading(true);
+      setProfileError(null);
+      setProfile(null);
+
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data) {
+          if (active) setProfile(data);
+        } else {
+          const newProfile = {
+            id: user.id,
+            full_name:
+              user.user_metadata?.full_name ||
+              user.user_metadata?.name ||
+              "",
+            email: user.email || "",
+          };
+
+          const { data: createdProfile, error: insertError } =
+            await supabase
+              .from("profiles")
+              .insert(newProfile)
+              .select()
+              .single();
+
+          if (insertError) throw insertError;
+
+          if (active) setProfile(createdProfile);
+        }
+      } catch (error) {
+        console.error("Profile loading error:", error.message);
+
+        if (active) {
+          setProfileError(error.message);
+        }
+      } finally {
+        if (active) setProfileLoading(false);
+      }
+    }
+
+    loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  // Logout
   async function signOut() {
     setAuthError(null);
 
@@ -70,11 +139,11 @@ export function AuthProvider({ children }) {
 
     setUser(null);
     setSession(null);
+    setProfile(null);
 
     return { error: null };
   }
 
-  // Check email verification
   const isEmailVerified = Boolean(
     user?.email_confirmed_at
   );
@@ -82,8 +151,11 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     session,
+    profile,
     loading,
+    profileLoading,
     authError,
+    profileError,
     isAuthenticated: Boolean(user),
     isEmailVerified,
     signOut,

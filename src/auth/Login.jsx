@@ -1,13 +1,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "./AuthContext";
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-
   const { user, loading: authLoading } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -29,7 +29,6 @@ export default function Login() {
       : {}),
   }), [location.state]);
 
-  // Redirect already logged-in users
   useEffect(() => {
     if (user && !authLoading) {
       navigate(destination, {
@@ -39,10 +38,8 @@ export default function Login() {
     }
   }, [user, authLoading, navigate, destination, redirectState]);
 
-  // Login
   const handleLogin = async (event) => {
     event.preventDefault();
-
     setError("");
     setSuccess("");
 
@@ -70,9 +67,7 @@ export default function Login() {
 
       if (!data.user.email_confirmed_at) {
         await supabase.auth.signOut();
-        throw new Error(
-          "Please confirm your email before signing in."
-        );
+        throw new Error("Please confirm your email before signing in.");
       }
 
       navigate(destination, {
@@ -82,7 +77,6 @@ export default function Login() {
 
     } catch (err) {
       console.error("Login error:", err);
-
       const message = err.message?.toLowerCase() || "";
 
       if (message.includes("invalid login credentials")) {
@@ -100,7 +94,6 @@ export default function Login() {
     }
   };
 
-  // Forgot password
   const handleForgotPassword = async () => {
     setError("");
     setSuccess("");
@@ -117,20 +110,17 @@ export default function Login() {
 
       const { error: resetError } =
         await supabase.auth.resetPasswordForEmail(cleanEmail, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: "https://zayvora-lilac.vercel.app/reset-password",
         });
 
       if (resetError) throw resetError;
 
       setSuccess(
-        "If an account exists for this email, password reset instructions will be sent. Please check your inbox and spam folder."
+        "If an account exists for this email, password reset instructions will be sent. Check your inbox and spam folder."
       );
-
     } catch (err) {
       console.error("Password reset error:", err);
-      setError(
-        err.message || "Unable to send password reset email."
-      );
+      setError(err.message || "Unable to send password reset email.");
     } finally {
       setResetLoading(false);
     }
@@ -138,12 +128,10 @@ export default function Login() {
 
   return (
     <div className="zayvora-auth">
-
       <header className="auth-navbar">
         <Link to="/" className="auth-logo">
           ZAYVORA<span>.</span>
         </Link>
-
         <Link to="/" className="auth-back-link">
           BACK TO STORE
         </Link>
@@ -151,7 +139,6 @@ export default function Login() {
 
       <main className="auth-main">
         <section className="auth-card">
-
           <div className="auth-heading">
             <span className="auth-eyebrow">
               THE ART OF LEAVING A TRACE
@@ -174,11 +161,8 @@ export default function Login() {
           </div>
 
           <form className="auth-form" onSubmit={handleLogin}>
-
             <div className="auth-field">
-              <label htmlFor="login-email">
-                EMAIL ADDRESS
-              </label>
+              <label htmlFor="login-email">EMAIL ADDRESS</label>
 
               <input
                 id="login-email"
@@ -196,11 +180,8 @@ export default function Login() {
             </div>
 
             <div className="auth-field">
-
               <div className="auth-label-row">
-                <label htmlFor="login-password">
-                  PASSWORD
-                </label>
+                <label htmlFor="login-password">PASSWORD</label>
 
                 <button
                   type="button"
@@ -208,9 +189,7 @@ export default function Login() {
                   onClick={handleForgotPassword}
                   disabled={resetLoading}
                 >
-                  {resetLoading
-                    ? "SENDING..."
-                    : "FORGOT PASSWORD?"}
+                  {resetLoading ? "SENDING..." : "FORGOT PASSWORD?"}
                 </button>
               </div>
 
@@ -232,32 +211,26 @@ export default function Login() {
                 <button
                   type="button"
                   className="password-toggle"
-                  onClick={() =>
-                    setShowPassword((prev) => !prev)
-                  }
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? "HIDE" : "SHOW"}
+                  {showPassword ? (
+                    <EyeOff size={19} strokeWidth={1.7} />
+                  ) : (
+                    <Eye size={19} strokeWidth={1.7} />
+                  )}
                 </button>
               </div>
             </div>
 
             {error && (
-              <div
-                className="auth-message auth-error"
-                role="alert"
-              >
+              <div className="auth-message auth-error" role="alert">
                 {error}
               </div>
             )}
 
             {success && (
-              <div
-                className="auth-message auth-success"
-                role="status"
-              >
+              <div className="auth-message auth-success" role="status">
                 {success}
               </div>
             )}
@@ -268,11 +241,8 @@ export default function Login() {
               disabled={loading || authLoading}
             >
               {loading ? "SIGNING YOU IN..." : "SIGN IN"}
-              {!loading && (
-                <span className="auth-arrow">→</span>
-              )}
+              {!loading && <span className="auth-arrow">→</span>}
             </button>
-
           </form>
 
           <div className="auth-signup">
@@ -285,7 +255,6 @@ export default function Login() {
             <p>SCENT IS A FORM OF MEMORY</p>
             <span />
           </div>
-
         </section>
       </main>
 
@@ -293,7 +262,6 @@ export default function Login() {
         <span>© 2026 ZAYVORA. ALL RIGHTS RESERVED.</span>
         <span>CRAFTED FOR YOUR PRESENCE.</span>
       </footer>
-
     </div>
   );
 }

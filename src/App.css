@@ -3278,3 +3278,93 @@ body {
 .navbar .search-box {
   width: 220px;
 }
+/* ZAYVORA — Forgot Password Elegant Link */
+
+.zayvora-auth .auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zayvora-auth .auth-label-row .forgot-password {
+  width: auto;
+  min-height: auto;
+  margin: 0;
+  padding: 3px 0;
+  border: none;
+  background: transparent;
+  color: #b77d86;
+  font-family: "DM Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.zayvora-auth .auth-label-row .forgot-password:hover {
+  background: transparent;
+  color: #b77d86;
+  opacity: 0.7;
+}
+
+.zayvora-auth .auth-label-row .forgot-password:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* DISCOVER THE COLLECTION BUTTON */
+.discover-collection,
+.hero-button {
+  background: #b77d86 !important;
+  color: #fff8f5 !important;
+  border: 1px solid #b77d86 !important;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.discover-collection:hover,
+.discover-collection:active,
+.hero-button:hover,
+.hero-button:active {
+  background: #182b42 !important;
+  color: #fff8f5 !important;
+  border-color: #182b42 !important;
+}
+/* ZAYVORA — Luxury Discover Button */
+.discover-collection,
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 22px !important;
+  min-height: 0 !important;
+  width: auto !important;
+
+  background: #b77d86 !important;
+  color: #fff8f5 !important;
+  border: 1px solid #b77d86 !important;
+  border-radius: 2px !important;
+
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 2px !important;
+  text-transform: uppercase;
+
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.discover-collection:hover,
+.discover-collection:active,
+.hero-button:hover,
+.hero-button:active {
+  background: #182b42 !important;
+  border-color: #182b42 !important;
+  color: #fff8f5 !important;
+  letter-spacing: 2.5px !important;
+}
+.discover-collection,
+.hero-button {
+  border-radius: 25px !important;
+}

@@ -1,154 +1,7 @@
 
-.auth-page {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 35px 20px;
-  background: #fff8f5;
-  font-family: "DM Sans", sans-serif;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 460px;
-  padding: 48px 40px;
-  background: white;
-  border: 1px solid #eee2df;
-  box-shadow: 0 20px 70px rgba(24, 43, 66, 0.08);
-}
-
-.auth-logo {
-  display: block;
-  text-align: center;
-  color: #182b42;
-  font-family: "Cormorant Garamond", serif;
-  font-size: 38px;
-  font-weight: 700;
-  letter-spacing: 5px;
-  text-decoration: none;
-  margin-bottom: 38px;
-}
-
-.auth-logo span {
-  color: #b77d86;
-}
-
-.auth-card .eyebrow {
-  display: block;
-  text-align: center;
-  color: #ad7d83;
-  font-size: 10px;
-  letter-spacing: 3px;
-}
-
-.auth-card h1 {
-  text-align: center;
-  color: #182b42;
-  font-family: "Cormorant Garamond", serif;
-  font-size: 38px;
-  font-weight: 500;
-  margin: 15px 0 8px;
-}
-
-.auth-description {
-  text-align: center;
-  color: #777;
-  font-size: 13px;
-  line-height: 1.8;
-  margin-bottom: 30px;
-}
-
-.auth-card form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.auth-card form label {
-  color: #182b42;
-  font-size: 12px;
-  letter-spacing: 1px;
-  margin-top: 8px;
-}
-
-.auth-card form input {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #e5dcda;
-  outline: none;
-  background: #fffdfc;
-  font-size: 13px;
-}
-
-.auth-card form input:focus {
-  border-color: #b77d86;
-}
-
-.auth-card form button {
-  margin-top: 15px;
-  padding: 16px;
-  border: none;
-  background: #182b42;
-  color: white;
-  font-size: 11px;
-  letter-spacing: 2px;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.auth-card form button:hover {
-  background: #b77d86;
-}
-
-.auth-card form button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.auth-switch {
-  text-align: center;
-  margin-top: 25px;
-  color: #777;
-  font-size: 12px;
-}
-
-.auth-switch a {
-  color: #ad7d83;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.auth-back {
-  display: block;
-  text-align: center;
-  margin-top: 25px;
-  color: #182b42;
-  font-size: 11px;
-  text-decoration: none;
-}
-
-.auth-error,
-.auth-success {
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.auth-error {
-  color: #bd3535;
-}
-
-.auth-success {
-  color: #26834b;
-}
-
-@media (max-width: 480px) {
-  .auth-card {
-    padding: 35px 22px;
-  }
-}
-
-/* ZAYVORA COMPACT ONE-SCREEN LOGIN */
+/* =================================
+   ZAYVORA AUTHENTICATION DESIGN
+================================= */
 
 .auth-page {
   min-height: 100vh;
@@ -158,6 +11,7 @@
   justify-content: center;
   padding: 16px;
   background: #f7eeeb;
+  font-family: "DM Sans", sans-serif;
 }
 
 .auth-card {
@@ -170,10 +24,14 @@
   box-shadow: 0 12px 35px rgba(24, 43, 66, 0.10);
 }
 
+/* LOGO */
+
 .auth-logo {
   display: block;
+  text-align: center;
   margin-bottom: 17px;
   color: #182b42;
+  font-family: "Cormorant Garamond", serif;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: 3px;
@@ -184,32 +42,53 @@
   color: #ad7d83;
 }
 
+/* HEADINGS */
+
+.auth-card .eyebrow,
 .auth-eyebrow {
+  display: block;
+  text-align: center;
   color: #ad7d83;
   font-size: 10px;
   letter-spacing: 2px;
 }
 
 .auth-card h1 {
+  text-align: center;
   margin: 5px 0;
   color: #182b42;
   font-family: "Cormorant Garamond", serif;
   font-size: 35px;
+  font-weight: 500;
 }
 
 .auth-description {
+  text-align: center;
   margin: 0 0 15px;
   color: #536a80;
   font-size: 12px;
+  line-height: 1.6;
 }
 
+/* FORM */
+
+.auth-card form,
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-card form label,
 .auth-form label {
   display: block;
-  margin: 11px 0 5px;
+  margin: 7px 0 3px;
   color: #182b42;
   font-size: 11px;
+  letter-spacing: 0.5px;
 }
 
+.auth-card form input,
 .auth-form input {
   width: 100%;
   height: 40px;
@@ -218,17 +97,23 @@
   background: #ffffff;
   border: 1px solid #e8bfc2;
   outline: none;
+  font-family: "DM Sans", sans-serif;
   font-size: 12px;
 }
 
+.auth-card form input:focus,
 .auth-form input:focus {
   border-color: #ad7d83;
 }
 
+/* SUBMIT BUTTON */
+
+.auth-card form button:not(.password-toggle),
 .auth-submit {
   width: 100%;
-  height: 42px;
-  margin-top: 16px;
+  min-height: 42px;
+  margin-top: 12px;
+  padding: 12px;
   background: #182b42;
   color: #fff8f5;
   border: 1px solid #182b42;
@@ -238,23 +123,73 @@
   transition: 0.25s ease;
 }
 
+.auth-card form button:not(.password-toggle):hover,
 .auth-submit:hover {
   background: #ad7d83;
   border-color: #ad7d83;
 }
 
+.auth-card form button:disabled,
 .auth-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
+/* PASSWORD EYE ICON */
+
+.auth-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.auth-password-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.auth-password-wrapper .password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 42%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: #536a80;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.auth-password-wrapper .password-toggle:hover,
+.auth-password-wrapper .password-toggle:focus,
+.auth-password-wrapper .password-toggle:active {
+  background: transparent;
+  color: #536a80;
+  opacity: 0.55;
+  cursor: pointer;
+  outline: none;
+}
+
+/* ERROR AND SUCCESS */
+
+.auth-error,
+.auth-success {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .auth-error {
-  margin-top: 10px;
+  margin-top: 8px;
   padding: 9px;
   background: #f7e5e7;
   color: #873f50;
-  font-size: 11px;
-  line-height: 1.5;
 }
 
 .auth-error a {
@@ -263,6 +198,12 @@
   color: #873f50;
   font-weight: 700;
 }
+
+.auth-success {
+  color: #26834b;
+}
+
+/* LINKS */
 
 .auth-switch {
   margin: 15px 0 0;
@@ -286,36 +227,132 @@
   text-decoration: none;
 }
 
+/* =================================
+   SIGN UP COMPACT ONE-SCREEN DESIGN
+================================= */
+
+.auth-page:has(.auth-form) {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 8px 15px;
+}
+
+.auth-page:has(.auth-form) .auth-card {
+  max-width: 370px;
+  padding: 14px 24px;
+}
+
+.auth-page:has(.auth-form) .auth-logo {
+  font-size: 22px;
+  margin-bottom: 7px;
+}
+
+.auth-page:has(.auth-form) .auth-card h1 {
+  font-size: 29px;
+  margin: 3px 0;
+}
+
+.auth-page:has(.auth-form) .auth-description {
+  font-size: 11px;
+  line-height: 1.4;
+  margin-bottom: 5px;
+}
+
+.auth-page:has(.auth-form) .auth-form {
+  gap: 3px;
+}
+
+.auth-page:has(.auth-form) .auth-form label {
+  margin: 4px 0 2px;
+  font-size: 10px;
+}
+
+.auth-page:has(.auth-form) .auth-form input {
+  height: 32px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.auth-page:has(.auth-form) .auth-form .auth-password-wrapper input {
+  padding-right: 40px;
+}
+
+.auth-page:has(.auth-form) .auth-submit {
+  min-height: 35px;
+  margin-top: 7px;
+  padding: 8px;
+}
+
+.auth-page:has(.auth-form) .auth-switch {
+  margin-top: 7px;
+  font-size: 10px;
+}
+
+.auth-page:has(.auth-form) .auth-back {
+  margin-top: 6px;
+}
+
+/* SMALL SCREENS */
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 25px 22px;
+  }
+
+  .auth-page:has(.auth-form) .auth-card {
+    padding: 14px 20px;
+  }
+}
+
+/* SHORT SCREEN */
+
 @media (max-height: 650px) {
+  .auth-page {
+    padding: 8px;
+  }
+
   .auth-card {
     padding: 17px 25px;
   }
 
-  .auth-logo {
-    margin-bottom: 10px;
+  .auth-page:has(.auth-form) .auth-card {
+    padding: 10px 20px;
   }
 
-  .auth-card h1 {
-    font-size: 29px;
+  .auth-page:has(.auth-form) .auth-form {
+    gap: 2px;
   }
+}
+/* FORGOT PASSWORD LINK */
+.auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
 
-  .auth-description {
-    margin-bottom: 8px;
-  }
+.auth-label-row .forgot-password {
+  width: auto;
+  min-height: auto;
+  margin: 0;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: #ad7d83;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
 
-  .auth-form label {
-    margin-top: 7px;
-  }
+.auth-label-row .forgot-password:hover {
+  background: transparent;
+  color: #ad7d83;
+  opacity: 0.7;
+}
 
-  .auth-submit {
-    margin-top: 10px;
-  }
-
-  .auth-switch {
-    margin-top: 10px;
-  }
-
-  .auth-back {
-    margin-top: 7px;
-  }
+.auth-label-row .forgot-password:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

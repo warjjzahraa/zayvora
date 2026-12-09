@@ -14,6 +14,7 @@ import Signup from "./auth/Signup";
 import Checkout from "./Checkout";
 import ForgotPassword from "./auth/ForgotPassword";
 import ResetPassword from "./auth/ResetPassword";
+import UserDashboard from "./pages/UserDashboard";
 
 // ==========================================
 // CATEGORY HELPER
@@ -316,7 +317,7 @@ function ShoppingBag({
 // ACCOUNT MENU
 // ==========================================
 
-function AccountMenu({ user, onLogout }) {
+function AccountMenu({ user, onLogout, onDashboard }) {
   const [accountOpen, setAccountOpen] = useState(false);
 
   const initial = (
@@ -351,6 +352,16 @@ function AccountMenu({ user, onLogout }) {
             <span className="eyebrow">YOUR ACCOUNT</span>
 
             <p>{user.email}</p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAccountOpen(false);
+                onDashboard();
+              }}
+            >
+              MY DASHBOARD
+            </button>
 
             <button
               type="button"
@@ -672,14 +683,8 @@ function Website() {
 
   const searchResults = filterPerfumes(products);
 
-  const noResults =
-    !productsLoading &&
-    !productsError &&
-    searchTerm.trim() !== "" &&
-    searchResults.length === 0;
-
   // ========================================
-  // SEARCH SUBMIT - NO AUTO SCROLL
+  // SEARCH SUBMIT
   // ========================================
 
   const handleSearchSubmit = (event) => {
@@ -767,8 +772,6 @@ function Website() {
                 ×
               </button>
             )}
-
-            
           </form>
 
           {/* BAG */}
@@ -789,6 +792,7 @@ function Website() {
             <AccountMenu
               user={user}
               onLogout={handleLogout}
+              onDashboard={() => navigate("/dashboard")}
             />
           ) : (
             <button
@@ -802,7 +806,7 @@ function Website() {
         </div>
       </header>
 
-      {/* SEARCH RESULTS - DIRECTLY BELOW NAVBAR */}
+      {/* SEARCH RESULTS */}
 
       {searchTerm.trim() !== "" && (
         <section className="search-results-section">
@@ -879,7 +883,6 @@ function Website() {
       )}
 
       {/* NORMAL WEBSITE CONTENT */}
-      {/* Hide this complete section while searching */}
 
       {searchTerm.trim() === "" && (
         <main>
@@ -1274,34 +1277,60 @@ function Website() {
 }
 
 // ==========================================
+// CUSTOMER DASHBOARD ROUTE
+// ==========================================
+
+function DashboardRoute() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/login", {
+        replace: true,
+        state: { from: "/dashboard" },
+      });
+    }
+  }, [user, loading, navigate]);
+
+  if (loading || !user) return null;
+
+  return <UserDashboard />;
+}
+
+// ==========================================
 // APP ROUTES
 // ==========================================
 
 function App() {
-  
-return (
-  <AuthProvider>
-    <Routes>
-      <Route path="/admin" element={<AdminGate />} />
+  return (
+    <AuthProvider>
+      <Routes>
+        <Route path="/admin" element={<AdminGate />} />
 
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
 
-      <Route
-        path="/forgot-password"
-        element={<ForgotPassword />}
-      />
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
 
-      <Route
-        path="/reset-password"
-        element={<ResetPassword />}
-      />
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
 
-      <Route path="/checkout" element={<Checkout />} />
+        <Route
+          path="/dashboard"
+          element={<DashboardRoute />}
+        />
 
-      <Route path="*" element={<Website />} />
-    </Routes>
-  </AuthProvider>
+        <Route path="/checkout" element={<Checkout />} />
+
+        <Route path="*" element={<Website />} />
+      </Routes>
+    </AuthProvider>
   );
 }
 

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import "./Auth.css";
 
@@ -10,7 +11,10 @@ export default function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
@@ -19,8 +23,7 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [confirmationPending, setConfirmationPending] = useState(false);
 
-  // Current website URL: localhost or Vercel
-  const redirectUrl = `${window.location.origin}/`;
+  const redirectUrl = "https://zayvora-lilac.vercel.app/";
 
   async function handleSignup(event) {
     event.preventDefault();
@@ -44,12 +47,18 @@ export default function Signup() {
       return;
     }
 
-    if (!/[A-Z]/.test(password) ||
-        !/[a-z]/.test(password) ||
-        !/[0-9]/.test(password)) {
-      setError(
-        "Use at least one uppercase letter, one lowercase letter and one number."
-      );
+    if (
+      !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password) ||
+      !/[0-9]/.test(password)
+    ) {
+      setError("Use uppercase, lowercase and at least one number.");
+      setLoading(false);
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
       setLoading(false);
       return;
     }
@@ -63,7 +72,7 @@ export default function Signup() {
             data: {
               full_name: cleanName,
             },
-            emailRedirectTo: "https://zayvora-lilac.vercel.app/",
+            emailRedirectTo: redirectUrl,
           },
         });
 
@@ -75,10 +84,7 @@ export default function Signup() {
       }
 
       setConfirmationPending(true);
-
-      setMessage(
-        "Your signup request was processed. If this is a new account, check your inbox for the confirmation email."
-      );
+      setMessage("Check your inbox for the confirmation email.");
 
     } catch (err) {
       console.error("Signup error:", err);
@@ -89,20 +95,12 @@ export default function Signup() {
         errorMessage.includes("rate limit") ||
         errorMessage.includes("too many requests")
       ) {
-        setError(
-          "Email sending limit reached. Please wait before requesting another email."
-        );
+        setError("Email sending limit reached. Please try again later.");
       } else if (
         errorMessage.includes("already registered") ||
         errorMessage.includes("already exists")
       ) {
-        setError(
-          "This email may already be registered. Try signing in or resetting your password."
-        );
-      } else if (
-        errorMessage.includes("password")
-      ) {
-        setError(err.message);
+        setError("This email may already be registered. Try signing in.");
       } else {
         setError(err.message || "Signup failed. Please try again.");
       }
@@ -112,7 +110,6 @@ export default function Signup() {
     }
   }
 
-  // Resend confirmation email
   async function handleResendConfirmation() {
     const cleanEmail = email.trim().toLowerCase();
 
@@ -137,24 +134,11 @@ export default function Signup() {
 
       if (resendError) throw resendError;
 
-      setMessage(
-        "If your account is awaiting verification, a new confirmation email will be sent. Check your inbox and spam folder."
-      );
+      setMessage("Check your inbox and spam folder for the confirmation email.");
 
     } catch (err) {
       console.error("Resend error:", err);
-
-      if (
-        err.message?.toLowerCase().includes("rate limit")
-      ) {
-        setError(
-          "Email rate limit exceeded. Please wait before trying again."
-        );
-      } else {
-        setError(
-          err.message || "Unable to resend confirmation email."
-        );
-      }
+      setError(err.message || "Unable to resend confirmation email.");
 
     } finally {
       setResendLoading(false);
@@ -162,8 +146,8 @@ export default function Signup() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
+    <div className="auth-page signup-page">
+      <div className="auth-card signup-card">
 
         <Link to="/" className="auth-logo">
           ZAYVORA<span>.</span>
@@ -179,10 +163,9 @@ export default function Signup() {
           Begin your journey to finding your signature scent.
         </p>
 
-        <form onSubmit={handleSignup}>
+        <form className="auth-form signup-form" onSubmit={handleSignup}>
 
           <label htmlFor="signup-name">Full Name</label>
-
           <input
             id="signup-name"
             type="text"
@@ -198,7 +181,6 @@ export default function Signup() {
           />
 
           <label htmlFor="signup-email">Email Address</label>
-
           <input
             id="signup-email"
             type="email"
@@ -233,32 +215,58 @@ export default function Signup() {
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={
-                showPassword ? "Hide password" : "Show password"
-              }
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? "HIDE" : "SHOW"}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
-          <p className="auth-description">
-            Use at least 8 characters, including uppercase,
-            lowercase and a number.
+          <label htmlFor="signup-confirm-password">
+            Confirm Password
+          </label>
+
+          <div className="auth-password-wrapper">
+            <input
+              id="signup-confirm-password"
+              type={showConfirmPassword ? "text" : "password"}
+              placeholder="Confirm your password"
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                setError("");
+              }}
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+            >
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+
+          <p className="signup-hint">
+            Minimum 8 characters: uppercase, lowercase and a number.
           </p>
 
           {error && (
-            <p className="auth-error" role="alert">
-              {error}
-            </p>
+            <p className="auth-error" role="alert">{error}</p>
           )}
 
           {message && (
-            <p className="auth-success" role="status">
-              {message}
-            </p>
+            <p className="auth-success" role="status">{message}</p>
           )}
 
-          <button type="submit" disabled={loading}>
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
             {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
           </button>
 
@@ -271,9 +279,7 @@ export default function Signup() {
             disabled={resendLoading}
             className="forgot-password"
           >
-            {resendLoading
-              ? "SENDING..."
-              : "RESEND CONFIRMATION EMAIL"}
+            {resendLoading ? "SENDING..." : "RESEND CONFIRMATION EMAIL"}
           </button>
         )}
 
