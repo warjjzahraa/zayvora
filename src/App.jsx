@@ -69,7 +69,7 @@ function ProductCarousel({
     let previousTime = 0;
     let position = track.scrollLeft;
 
-    const speed = 84;
+    const speed = 180;
 
     const animate = (time) => {
       if (!previousTime) previousTime = time;

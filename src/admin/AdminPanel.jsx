@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   LogOut,
   LayoutDashboard,
@@ -43,6 +43,7 @@ export default function AdminPanel({ onLogout }) {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [orderItems, setOrderItems] = useState([]);
 
   const [activeSection, setActiveSection] = useState("dashboard");
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -50,51 +51,156 @@ export default function AdminPanel({ onLogout }) {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
 
   const [showProductForm, setShowProductForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [productForm, setProductForm] = useState(emptyProduct);
 
-  useEffect(() => {
-    fetchAllData();
-  }, []);
+  // LOAD DATABASE DATA
+  const fetchAllData = useCallback(async (showLoader = false) => {
+    if (showLoader) setLoading(true);
 
-  async function fetchAllData() {
-    setLoading(true);
-    setError("");
+    try {
+      const [
+        productResult,
+        orderResult,
+        customerResult,
+        itemsResult
+      ] = await Promise.all([
+        supabase
+          .from("products")
+          .select("*")
+          .order("id", { ascending: false }),
 
-    const [productResult, orderResult, customerResult] =
-      await Promise.all([
-        supabase.from("products").select("*").order("id", {
-          ascending: false
-        }),
-        supabase.from("orders").select("*").order("created_at", {
-          ascending: false
-        }),
-        supabase.from("customers").select("*").order("created_at", {
-          ascending: false
-        })
+        supabase
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false }),
+
+        supabase
+          .from("customers")
+          .select("*")
+          .order("created_at", { ascending: false }),
+
+        supabase
+          .from("order_items")
+          .select("*")
+          .order("id", { ascending: false })
       ]);
 
-    const errors = [
-      productResult.error,
-      orderResult.error,
-      customerResult.error
-    ].filter(Boolean);
+      const errors = [
+        productResult.error,
+        orderResult.error,
+        customerResult.error,
+        itemsResult.error
+      ].filter(Boolean);
 
-    if (errors.length) {
-      setError(errors.map((item) => item.message).join(" | "));
+      if (errors.length) {
+        setError(errors.map((e) => e.message).join(" | "));
+      } else {
+        setError("");
+      }
+
+      if (!productResult.error) {
+        setProducts(productResult.data || []);
+      }
+
+      if (!orderResult.error) {
+        const freshOrders = orderResult.data || [];
+        setOrders(freshOrders);
+
+        setSelectedOrder((current) => {
+          if (!current) return null;
+
+          return freshOrders.find(
+            (order) => String(order.id) === String(current.id)
+          ) || null;
+        });
+      }
+
+      if (!customerResult.error) {
+        const freshCustomers = customerResult.data || [];
+        setCustomers(freshCustomers);
+
+        setSelectedCustomer((current) => {
+          if (!current) return null;
+
+          return freshCustomers.find(
+            (customer) => String(customer.id) === String(current.id)
+          ) || null;
+        });
+      }
+
+      if (!itemsResult.error) {
+        setOrderItems(itemsResult.data || []);
+      }
+
+      setLastUpdated(new Date());
+
+    } catch (err) {
+      setError(err.message || "Could not load admin data.");
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
-    setProducts(productResult.data || []);
-    setOrders(orderResult.data || []);
-    setCustomers(customerResult.data || []);
+  // INITIAL LOAD + REALTIME UPDATES
+  useEffect(() => {
+    fetchAllData(true);
 
-    setLoading(false);
-  }
+    const channel = supabase
+      .channel("zayvora-admin-live")
 
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "products" },
+        () => fetchAllData(false)
+      )
+
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "orders" },
+        () => fetchAllData(false)
+      )
+
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "customers" },
+        () => fetchAllData(false)
+      )
+
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "order_items" },
+        () => fetchAllData(false)
+      )
+
+      .subscribe();
+
+    const handleFocus = () => fetchAllData(false);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchAllData(false);
+      }
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      supabase.removeChannel(channel);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [fetchAllData]);
+
+  // NAVIGATION
   function openSection(section) {
     setActiveSection(section);
     setSelectedOrder(null);
@@ -104,6 +210,7 @@ export default function AdminPanel({ onLogout }) {
     setSearch("");
   }
 
+  // PRODUCT FORM
   function openAddProduct() {
     setEditingProduct(null);
     setProductForm({ ...emptyProduct });
@@ -151,6 +258,7 @@ export default function AdminPanel({ onLogout }) {
     }));
   }
 
+  // SAVE PRODUCT
   async function saveProduct(event) {
     event.preventDefault();
 
@@ -166,14 +274,20 @@ export default function AdminPanel({ onLogout }) {
       category: productForm.category,
       image: productForm.image.trim(),
       stock: Number(productForm.stock || 0),
-      slug: productForm.slug.trim() ||
-        productForm.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+
+      slug:
+        productForm.slug.trim() ||
+        productForm.name.trim().toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-"),
+
       size: productForm.size.trim(),
       concentration: productForm.concentration.trim(),
+
       notes: productForm.notes
         .split(",")
         .map((note) => note.trim())
         .filter(Boolean),
+
       rating: Number(productForm.rating || 0),
       review_count: Number(productForm.review_count || 0),
       popularity: Number(productForm.popularity || 0),
@@ -184,132 +298,272 @@ export default function AdminPanel({ onLogout }) {
     setSaving(true);
     setError("");
 
-    let result;
+    try {
+      let result;
 
-    if (editingProduct) {
-      result = await supabase
-        .from("products")
-        .update(payload)
-        .eq("id", editingProduct.id)
-        .select()
-        .single();
-    } else {
-      result = await supabase
-        .from("products")
-        .insert([payload])
-        .select()
-        .single();
-    }
+      if (editingProduct) {
+        result = await supabase
+          .from("products")
+          .update(payload)
+          .eq("id", editingProduct.id)
+          .select()
+          .single();
+      } else {
+        result = await supabase
+          .from("products")
+          .insert([payload])
+          .select()
+          .single();
+      }
 
-    setSaving(false);
+      if (result.error) throw result.error;
 
-    if (result.error) {
-      setError(result.error.message);
-      return;
-    }
+      await fetchAllData(false);
+      closeProductForm();
 
-    if (editingProduct) {
-      setProducts((previous) =>
-        previous.map((item) =>
-          item.id === editingProduct.id ? result.data : item
-        )
+      alert(
+        editingProduct
+          ? "Product updated successfully!"
+          : "New product added successfully!"
       );
-      alert("Product updated successfully!");
-    } else {
-      setProducts((previous) => [result.data, ...previous]);
-      alert("New product added successfully!");
-    }
 
-    closeProductForm();
+    } catch (err) {
+      setError(err.message || "Could not save product.");
+    } finally {
+      setSaving(false);
+    }
   }
 
+  // DELETE PRODUCT
   async function deleteProduct(product) {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${product.name}"?`
     );
 
+    if (!confirmed || saving) return;
+
+    setSaving(true);
+    setError("");
+
+    try {
+      const { error } = await supabase
+        .from("products")
+        .delete()
+        .eq("id", product.id);
+
+      if (error) throw error;
+
+      await fetchAllData(false);
+      alert("Product deleted successfully!");
+
+    } catch (err) {
+      setError(err.message || "Could not delete product.");
+      alert("Product delete failed: " + err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // UPDATE ORDER STATUS
+  async function updateOrderStatus(orderId, status) {
+    if (updatingStatus) return;
+
+    const confirmed =
+      status !== "Cancelled" ||
+      window.confirm("Are you sure you want to cancel this order?");
+
     if (!confirmed) return;
 
-    const { error } = await supabase
-      .from("products")
-      .delete()
-      .eq("id", product.id);
+    setUpdatingStatus(true);
+    setError("");
 
-    if (error) {
-      setError(error.message);
-      return;
+    try {
+      const { error } = await supabase
+        .from("orders")
+        .update({ status })
+        .eq("id", orderId);
+
+      if (error) throw error;
+
+      setSelectedOrder((current) =>
+        current && String(current.id) === String(orderId)
+          ? { ...current, status }
+          : current
+      );
+
+      await fetchAllData(false);
+
+    } catch (err) {
+      setError("Could not update order: " + err.message);
+      alert("Could not update order: " + err.message);
+    } finally {
+      setUpdatingStatus(false);
     }
-
-    setProducts((previous) =>
-      previous.filter((item) => item.id !== product.id)
-    );
-
-    alert("Product deleted successfully!");
   }
 
-  async function updateOrderStatus(orderId, status) {
-    const { error } = await supabase
-      .from("orders")
-      .update({ status })
-      .eq("id", orderId);
+  // DELETE ORDER
+  async function deleteOrder(orderId) {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete Order #${orderId}? This cannot be undone.`
+    );
 
-    if (error) {
-      alert("Could not update order: " + error.message);
-      return;
+    if (!confirmed || saving) return;
+
+    setSaving(true);
+    setError("");
+
+    try {
+      // STEP 1: DELETE RELATED ORDER ITEMS
+      const { error: itemsError } = await supabase
+        .from("order_items")
+        .delete()
+        .eq("order_id", orderId);
+
+      if (itemsError) throw itemsError;
+
+      // STEP 2: DELETE ORDER
+      const { data: deletedOrders, error: orderError } = await supabase
+        .from("orders")
+        .delete()
+        .eq("id", orderId)
+        .select("id");
+
+      if (orderError) throw orderError;
+
+      // CHECK WHETHER ORDER WAS ACTUALLY DELETED
+      if (!deletedOrders || deletedOrders.length === 0) {
+        throw new Error(
+          "Order was not deleted. Check DELETE permission for the orders table in Supabase."
+        );
+      }
+
+      // UPDATE SCREEN IMMEDIATELY
+      setOrders((previous) =>
+        previous.filter((order) => String(order.id) !== String(orderId))
+      );
+
+      setOrderItems((previous) =>
+        previous.filter((item) => String(item.order_id) !== String(orderId))
+      );
+
+      setSelectedOrder((current) =>
+        current && String(current.id) === String(orderId) ? null : current
+      );
+
+      await fetchAllData(false);
+
+      alert("Order deleted successfully!");
+
+    } catch (err) {
+      const details = {
+        message: err?.message || "Unknown error",
+        details: err?.details || "",
+        hint: err?.hint || "",
+        code: err?.code || ""
+      };
+
+      console.error("DELETE ORDER DETAILS:", details);
+
+      const readableError = [
+        details.message,
+        details.details,
+        details.hint,
+        details.code ? `Code: ${details.code}` : ""
+      ].filter(Boolean).join("\n");
+
+      setError("Could not delete order: " + details.message);
+      alert("Delete failed!\n\n" + readableError);
+
+    } finally {
+      setSaving(false);
     }
-
-    setOrders((previous) =>
-      previous.map((order) =>
-        order.id === orderId ? { ...order, status } : order
-      )
-    );
-
-    setSelectedOrder((previous) =>
-      previous?.id === orderId ? { ...previous, status } : previous
-    );
   }
 
+  // HELPERS
+  const getCustomer = (customerId) =>
+    customers.find(
+      (customer) => String(customer.id) === String(customerId)
+    );
+
+  const getOrderCustomerName = (order) => {
+    const customer = getCustomer(order.customer_id);
+
+    return (
+      order.customer_name?.trim() ||
+      customer?.name?.trim() ||
+      "Unknown"
+    );
+  };
+
+  const getOrderItems = (orderId) =>
+    orderItems.filter(
+      (item) => String(item.order_id) === String(orderId)
+    );
+
+  function formatDate(date) {
+    if (!date) return "Not available";
+
+    return new Date(date).toLocaleString("en-PK", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function money(value) {
+    return Number(value || 0).toLocaleString("en-PK", {
+      maximumFractionDigits: 2
+    });
+  }
+
+  // SEARCH FILTERS
   const filteredProducts = products.filter((product) =>
     (product.name || "").toLowerCase().includes(search.toLowerCase()) ||
     (product.category || "").toLowerCase().includes(search.toLowerCase())
   );
 
-  const filteredOrders = orders.filter((order) =>
-    String(order.id).includes(search) ||
-    String(order.customer_id).includes(search) ||
-    (order.status || "").toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredOrders = orders.filter((order) => {
+    const customer = getCustomer(order.customer_id);
+
+    return (
+      String(order.id).includes(search) ||
+      (order.status || "").toLowerCase().includes(search.toLowerCase()) ||
+      getOrderCustomerName(order).toLowerCase().includes(search.toLowerCase()) ||
+      (customer?.email || "").toLowerCase().includes(search.toLowerCase()) ||
+      String(order.phone || customer?.phone || "").includes(search)
+    );
+  });
 
   const filteredCustomers = customers.filter((customer) =>
-    (customer.customer_name || "").toLowerCase().includes(search.toLowerCase()) ||
-    (customer.customer_email || "").toLowerCase().includes(search.toLowerCase()) ||
-    String(customer.customer_phone || "").includes(search)
+    (customer.name || "").toLowerCase().includes(search.toLowerCase()) ||
+    (customer.email || "").toLowerCase().includes(search.toLowerCase()) ||
+    String(customer.phone || "").includes(search)
   );
 
-  function getCustomer(customerId) {
-    return customers.find(
-      (customer) => String(customer.id) === String(customerId)
-    );
-  }
-
-  function formatDate(date) {
-    if (!date) return "Not available";
-
-    return new Date(date).toLocaleDateString("en-PK", {
-      day: "numeric",
-      month: "short",
-      year: "numeric"
-    });
-  }
-
+  // DASHBOARD STATISTICS
   const pendingOrders = orders.filter(
-    (order) => (order.status || "Pending").toLowerCase() === "pending"
+    (order) =>
+      (order.status || "Pending").toLowerCase() === "pending"
   ).length;
+
+  const totalRevenue = orders
+    .filter((order) => order.status !== "Cancelled")
+    .reduce(
+      (sum, order) => sum + Number(order.total_amount || 0),
+      0
+    );
 
   return (
     <div className="admin-page">
+
+      {/* SIDEBAR */}
       <aside className="admin-sidebar">
-        <h2>ZAYVORA<span>.</span></h2>
+        <h2>
+          ZAYVORA<span>.</span>
+        </h2>
+
         <p>ADMIN STUDIO</p>
 
         <nav>
@@ -317,21 +571,24 @@ export default function AdminPanel({ onLogout }) {
             className={activeSection === "dashboard" ? "active" : ""}
             onClick={() => openSection("dashboard")}
           >
-            <LayoutDashboard size={17} /> Dashboard
+            <LayoutDashboard size={17} />
+            Dashboard
           </button>
 
           <button
             className={activeSection === "products" ? "active" : ""}
             onClick={() => openSection("products")}
           >
-            <Package size={17} /> Products
+            <Package size={17} />
+            Products
           </button>
 
           <button
             className={activeSection === "orders" ? "active" : ""}
             onClick={() => openSection("orders")}
           >
-            <ShoppingBag size={17} /> Orders
+            <ShoppingBag size={17} />
+            Orders
             <span>{orders.length}</span>
           </button>
 
@@ -339,23 +596,30 @@ export default function AdminPanel({ onLogout }) {
             className={activeSection === "customers" ? "active" : ""}
             onClick={() => openSection("customers")}
           >
-            <Users size={17} /> Customers
+            <Users size={17} />
+            Customers
             <span>{customers.length}</span>
           </button>
 
           <a href="/">
-            <ExternalLink size={17} /> View Website
+            <ExternalLink size={17} />
+            View Website
           </a>
         </nav>
 
         <button className="admin-logout" onClick={onLogout}>
-          <LogOut size={16} /> Logout
+          <LogOut size={16} />
+          Logout
         </button>
       </aside>
 
+      {/* MAIN CONTENT */}
       <main className="admin-content">
-        <p className="admin-label">ZAYVORA / CONTROL CENTER</p>
+        <p className="admin-label">
+          ZAYVORA / CONTROL CENTER
+        </p>
 
+        {/* TOP BAR */}
         <div className="admin-topbar">
           <div>
             <h1>
@@ -364,12 +628,19 @@ export default function AdminPanel({ onLogout }) {
               {activeSection === "orders" && "Order Management"}
               {activeSection === "customers" && "Customer Management"}
             </h1>
+
             <p>Manage your luxury fragrance store.</p>
+
+            {lastUpdated && (
+              <small>
+                Last updated: {formatDate(lastUpdated)}
+              </small>
+            )}
           </div>
 
           <button
             className="admin-refresh"
-            onClick={fetchAllData}
+            onClick={() => fetchAllData(true)}
             disabled={loading}
           >
             <RefreshCw size={15} />
@@ -378,13 +649,16 @@ export default function AdminPanel({ onLogout }) {
         </div>
 
         {error && (
-          <p className="admin-login-error">Database error: {error}</p>
+          <p className="admin-login-error">
+            Database error: {error}
+          </p>
         )}
 
-        {loading && <p>Loading ZAYVORA data...</p>}
-
-        {!loading && (
+        {loading ? (
+          <p>Loading ZAYVORA data...</p>
+        ) : (
           <>
+            {/* DASHBOARD */}
             {activeSection === "dashboard" && (
               <>
                 <section className="admin-cards">
@@ -423,26 +697,45 @@ export default function AdminPanel({ onLogout }) {
                     <h2>{pendingOrders}</h2>
                     <small>Check pending →</small>
                   </button>
+
+                  <div className="admin-card">
+                    <span>Order Revenue</span>
+                    <h2>Rs. {money(totalRevenue)}</h2>
+                    <small>Excluding cancelled orders</small>
+                  </div>
                 </section>
 
                 <section className="admin-section admin-quick-actions">
                   <h2>Quick Actions</h2>
+
                   <button
                     className="admin-primary-button"
                     onClick={openAddProduct}
                   >
-                    <Plus size={17} /> Add New Product
+                    <Plus size={17} />
+                    Add New Product
                   </button>
+
                   <button
                     className="admin-secondary-button"
                     onClick={() => openSection("products")}
                   >
-                    <Package size={17} /> Manage Products
+                    <Package size={17} />
+                    Manage Products
+                  </button>
+
+                  <button
+                    className="admin-secondary-button"
+                    onClick={() => openSection("orders")}
+                  >
+                    <ShoppingBag size={17} />
+                    Manage Orders
                   </button>
                 </section>
               </>
             )}
 
+            {/* PRODUCTS */}
             {activeSection === "products" && (
               <section className="admin-section">
                 <div className="admin-section-heading">
@@ -455,7 +748,8 @@ export default function AdminPanel({ onLogout }) {
                     className="admin-primary-button"
                     onClick={openAddProduct}
                   >
-                    <Plus size={17} /> Add Product
+                    <Plus size={17} />
+                    Add Product
                   </button>
                 </div>
 
@@ -481,38 +775,52 @@ export default function AdminPanel({ onLogout }) {
 
                       <div className="admin-product-info">
                         <h3>{product.name}</h3>
-                        <p>Rs. {Number(product.price).toLocaleString("en-PK")}</p>
+                        <p>Rs. {money(product.price)}</p>
+
                         <span className="admin-product-status">
                           {product.category || "Fragrance"}
                         </span>
-                        <p>Stock: {product.stock ?? 0}</p>
+
+                        <p>
+                          Stock: <strong>{product.stock ?? 0}</strong>
+
+                          {Number(product.stock || 0) <= 3 && (
+                            <span style={{ color: "#b45309" }}>
+                              {" "}— Low stock
+                            </span>
+                          )}
+                        </p>
 
                         <div className="admin-product-actions">
                           <button
                             className="admin-edit-button"
                             onClick={() => openEditProduct(product)}
                           >
-                            <Pencil size={14} /> Edit
+                            <Pencil size={15} />
+                            Edit
                           </button>
 
                           <button
                             className="admin-delete-button"
                             onClick={() => deleteProduct(product)}
+                            disabled={saving}
                           >
-                            <Trash2 size={14} /> Delete
+                            <Trash2 size={15} />
+                            Delete
                           </button>
                         </div>
                       </div>
                     </div>
                   ))}
-                </div>
 
-                {filteredProducts.length === 0 && (
-                  <p>No products found.</p>
-                )}
+                  {filteredProducts.length === 0 && (
+                    <p>No products found.</p>
+                  )}
+                </div>
               </section>
             )}
 
+            {/* ORDERS */}
             {activeSection === "orders" && (
               <section className="admin-section">
                 {selectedOrder ? (
@@ -521,28 +829,94 @@ export default function AdminPanel({ onLogout }) {
                       className="admin-refresh"
                       onClick={() => setSelectedOrder(null)}
                     >
-                      <ArrowLeft size={16} /> Back to Orders
+                      <ArrowLeft size={16} />
+                      Back to Orders
                     </button>
 
                     <div className="admin-detail-card">
                       <h2>Order #{selectedOrder.id}</h2>
 
+                      <button
+                        type="button"
+                        className="admin-delete-button"
+                        onClick={() => deleteOrder(selectedOrder.id)}
+                        disabled={saving}
+                      >
+                        <Trash2 size={15} />
+                        {saving ? "Deleting..." : "Delete Order"}
+                      </button>
+
                       <p>
-                        Customer:{" "}
-                        {getCustomer(selectedOrder.customer_id)?.customer_name ||
-                          "Unknown customer"}
+                        Order Date: {formatDate(selectedOrder.created_at)}
                       </p>
 
-                      <p>Order Date: {formatDate(selectedOrder.created_at)}</p>
+                      <h3>Customer Information</h3>
+
+                      <p>
+                        Name: {getOrderCustomerName(selectedOrder)}
+                      </p>
+
+                      <p>
+                        Email: {getCustomer(selectedOrder.customer_id)?.email || "N/A"}
+                      </p>
+
+                      <p>
+                        Phone: {selectedOrder.phone || getCustomer(selectedOrder.customer_id)?.phone || "N/A"}
+                      </p>
+
+                      <h3>Delivery Information</h3>
+
+                      <p>
+                        Address: {selectedOrder.delivery_address || "N/A"}
+                      </p>
+
+                      <p>
+                        City: {selectedOrder.city || "N/A"}
+                      </p>
+
+                      <p>
+                        Postal Code: {selectedOrder.postal_code || "N/A"}
+                      </p>
+
+                      <h3>Ordered Products</h3>
+
+                      {getOrderItems(selectedOrder.id).length > 0 ? (
+                        getOrderItems(selectedOrder.id).map((item) => (
+                          <div className="admin-history-item" key={item.id}>
+                            <strong>{item.product_name}</strong>
+
+                            <span>Quantity: {item.quantity}</span>
+                            <span>Unit: Rs. {money(item.unit_price)}</span>
+                            <span>Total: Rs. {money(item.line_total)}</span>
+                          </div>
+                        ))
+                      ) : (
+                        <p>No order items found.</p>
+                      )}
+
+                      <h3>Payment Information</h3>
+
+                      <p>
+                        Payment Method: {selectedOrder.payment_method || "Cash on Delivery"}
+                      </p>
+
+                      <p>
+                        Discount Code: {selectedOrder.discount_code || "None"}
+                      </p>
+
+                      <p>
+                        Discount Amount: Rs. {money(selectedOrder.discount_amount)}
+                      </p>
 
                       <h3>
-                        Total: Rs. {selectedOrder.total_amount}
+                        Order Total: Rs. {money(selectedOrder.total_amount)}
                       </h3>
 
-                      <p>Order Status</p>
+                      <h3>Update Order Status</h3>
 
                       <select
                         value={selectedOrder.status || "Pending"}
+                        disabled={updatingStatus}
                         onChange={(event) =>
                           updateOrderStatus(
                             selectedOrder.id,
@@ -551,11 +925,14 @@ export default function AdminPanel({ onLogout }) {
                         }
                       >
                         <option>Pending</option>
+                        <option>Confirmed</option>
                         <option>Processing</option>
                         <option>Shipped</option>
                         <option>Delivered</option>
                         <option>Cancelled</option>
                       </select>
+
+                      {updatingStatus && <p>Updating order...</p>}
                     </div>
                   </>
                 ) : (
@@ -567,7 +944,7 @@ export default function AdminPanel({ onLogout }) {
                       <input
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search order..."
+                        placeholder="Search order, customer or status..."
                       />
                     </div>
 
@@ -579,8 +956,10 @@ export default function AdminPanel({ onLogout }) {
                             <th>Customer</th>
                             <th>Date</th>
                             <th>Total</th>
+                            <th>Payment</th>
                             <th>Status</th>
                             <th>Details</th>
+                            <th>Delete</th>
                           </tr>
                         </thead>
 
@@ -588,23 +967,39 @@ export default function AdminPanel({ onLogout }) {
                           {filteredOrders.map((order) => (
                             <tr key={order.id}>
                               <td>#{order.id}</td>
-                              <td>
-                                {getCustomer(order.customer_id)?.customer_name ||
-                                  "Unknown"}
-                              </td>
+                              <td>{getOrderCustomerName(order)}</td>
                               <td>{formatDate(order.created_at)}</td>
-                              <td>Rs. {order.total_amount}</td>
+                              <td>Rs. {money(order.total_amount)}</td>
+
+                              <td>
+                                {order.payment_method || "Cash on Delivery"}
+                              </td>
+
                               <td>
                                 <span className="admin-product-status">
                                   {order.status || "Pending"}
                                 </span>
                               </td>
+
                               <td>
                                 <button
                                   className="admin-view-button"
                                   onClick={() => setSelectedOrder(order)}
                                 >
-                                  <Eye size={15} /> View
+                                  <Eye size={15} />
+                                  View
+                                </button>
+                              </td>
+
+                              <td>
+                                <button
+                                  type="button"
+                                  className="admin-delete-button"
+                                  onClick={() => deleteOrder(order.id)}
+                                  disabled={saving}
+                                >
+                                  <Trash2 size={15} />
+                                  {saving ? "Deleting..." : "Delete"}
                                 </button>
                               </td>
                             </tr>
@@ -612,13 +1007,16 @@ export default function AdminPanel({ onLogout }) {
                         </tbody>
                       </table>
 
-                      {filteredOrders.length === 0 && <p>No orders found.</p>}
+                      {filteredOrders.length === 0 && (
+                        <p>No orders found.</p>
+                      )}
                     </div>
                   </>
                 )}
               </section>
             )}
 
+            {/* CUSTOMERS */}
             {activeSection === "customers" && (
               <section className="admin-section">
                 {selectedCustomer ? (
@@ -627,13 +1025,18 @@ export default function AdminPanel({ onLogout }) {
                       className="admin-refresh"
                       onClick={() => setSelectedCustomer(null)}
                     >
-                      <ArrowLeft size={16} /> Back to Customers
+                      <ArrowLeft size={16} />
+                      Back to Customers
                     </button>
 
                     <div className="admin-detail-card">
-                      <h2>{selectedCustomer.customer_name}</h2>
-                      <p>Email: {selectedCustomer.customer_email || "N/A"}</p>
-                      <p>Phone: {selectedCustomer.customer_phone || "N/A"}</p>
+                      <h2>{selectedCustomer.name}</h2>
+
+                      <p>Email: {selectedCustomer.email || "N/A"}</p>
+                      <p>Phone: {selectedCustomer.phone || "N/A"}</p>
+                      <p>Address: {selectedCustomer.address || "N/A"}</p>
+                      <p>City: {selectedCustomer.city || "N/A"}</p>
+                      <p>Postal Code: {selectedCustomer.postal_code || "N/A"}</p>
                       <p>Joined: {formatDate(selectedCustomer.created_at)}</p>
 
                       <h3>Order History</h3>
@@ -646,10 +1049,25 @@ export default function AdminPanel({ onLogout }) {
                         )
                         .map((order) => (
                           <div className="admin-history-item" key={order.id}>
-                            <strong>Order #{order.id}</strong>
-                            <span>Rs. {order.total_amount}</span>
+                            <strong>
+                              Order #{order.id} — {getOrderCustomerName(order)}
+                            </strong>
+
+                            <span>Rs. {money(order.total_amount)}</span>
                             <span>{order.status || "Pending"}</span>
                             <span>{formatDate(order.created_at)}</span>
+
+                            <button
+                              className="admin-view-button"
+                              onClick={() => {
+                                setSelectedCustomer(null);
+                                setActiveSection("orders");
+                                setSelectedOrder(order);
+                              }}
+                            >
+                              <Eye size={15} />
+                              View Order
+                            </button>
                           </div>
                         ))}
 
@@ -690,26 +1108,25 @@ export default function AdminPanel({ onLogout }) {
                         <tbody>
                           {filteredCustomers.map((customer) => (
                             <tr key={customer.id}>
-                              <td>{customer.customer_name}</td>
-                              <td>{customer.customer_email}</td>
-                              <td>{customer.customer_phone}</td>
+                              <td>{customer.name}</td>
+                              <td>{customer.email || "N/A"}</td>
+                              <td>{customer.phone || "N/A"}</td>
+
                               <td>
-                                {
-                                  orders.filter(
-                                    (order) =>
-                                      String(order.customer_id) ===
-                                      String(customer.id)
-                                  ).length
-                                }
+                                {orders.filter(
+                                  (order) =>
+                                    String(order.customer_id) ===
+                                    String(customer.id)
+                                ).length}
                               </td>
+
                               <td>
                                 <button
                                   className="admin-view-button"
-                                  onClick={() =>
-                                    setSelectedCustomer(customer)
-                                  }
+                                  onClick={() => setSelectedCustomer(customer)}
                                 >
-                                  <Eye size={15} /> View
+                                  <Eye size={15} />
+                                  View
                                 </button>
                               </td>
                             </tr>
@@ -729,13 +1146,19 @@ export default function AdminPanel({ onLogout }) {
         )}
       </main>
 
+      {/* ADD / EDIT PRODUCT MODAL */}
       {showProductForm && (
         <div className="admin-modal-overlay">
           <div className="admin-product-modal">
             <div className="admin-modal-heading">
               <div>
-                <p className="admin-label">ZAYVORA / COLLECTION</p>
-                <h2>{editingProduct ? "Edit Product" : "Add New Product"}</h2>
+                <p className="admin-label">
+                  ZAYVORA / COLLECTION
+                </p>
+
+                <h2>
+                  {editingProduct ? "Edit Product" : "Add New Product"}
+                </h2>
               </div>
 
               <button
@@ -751,17 +1174,18 @@ export default function AdminPanel({ onLogout }) {
               <div className="admin-form-grid">
                 <label>
                   Product Name *
+
                   <input
                     name="name"
                     value={productForm.name}
                     onChange={handleFormChange}
-                    placeholder="e.g. Rose Belle"
                     required
                   />
                 </label>
 
                 <label>
                   Price (Rs.) *
+
                   <input
                     name="price"
                     type="number"
@@ -775,6 +1199,7 @@ export default function AdminPanel({ onLogout }) {
 
                 <label>
                   Category
+
                   <select
                     name="category"
                     value={productForm.category}
@@ -788,6 +1213,7 @@ export default function AdminPanel({ onLogout }) {
 
                 <label>
                   Stock
+
                   <input
                     name="stock"
                     type="number"
@@ -799,6 +1225,7 @@ export default function AdminPanel({ onLogout }) {
 
                 <label className="admin-form-full">
                   Image Path
+
                   <input
                     name="image"
                     value={productForm.image}
@@ -809,77 +1236,79 @@ export default function AdminPanel({ onLogout }) {
 
                 <label className="admin-form-full">
                   Description
+
                   <textarea
                     name="description"
                     value={productForm.description}
                     onChange={handleFormChange}
                     rows="3"
-                    placeholder="Describe this fragrance..."
                   />
                 </label>
 
                 <label>
                   Slug
+
                   <input
                     name="slug"
                     value={productForm.slug}
                     onChange={handleFormChange}
-                    placeholder="rose-belle"
                   />
                 </label>
 
                 <label>
                   Size
+
                   <input
                     name="size"
                     value={productForm.size}
                     onChange={handleFormChange}
-                    placeholder="50ml"
                   />
                 </label>
 
                 <label>
                   Concentration
+
                   <input
                     name="concentration"
                     value={productForm.concentration}
                     onChange={handleFormChange}
-                    placeholder="Eau de Parfum"
                   />
                 </label>
 
                 <label>
                   Collection
+
                   <input
                     name="collection"
                     value={productForm.collection}
                     onChange={handleFormChange}
-                    placeholder="Signature Collection"
                   />
                 </label>
 
                 <label className="admin-form-full">
                   Fragrance Notes
+
                   <input
                     name="notes"
                     value={productForm.notes}
                     onChange={handleFormChange}
-                    placeholder="Rose, Vanilla, Musk (comma separated)"
+                    placeholder="Rose, Vanilla, Musk"
                   />
                 </label>
 
                 <label>
                   Badge
+
                   <input
                     name="badge"
                     value={productForm.badge}
                     onChange={handleFormChange}
-                    placeholder="Bestseller"
                   />
                 </label>
 
                 <label>
                   Rating
+
                   <input
                     name="rating"
                     type="number"
@@ -893,6 +1322,7 @@ export default function AdminPanel({ onLogout }) {
 
                 <label>
                   Review Count
+
                   <input
                     name="review_count"
                     type="number"
@@ -904,6 +1334,7 @@ export default function AdminPanel({ onLogout }) {
 
                 <label>
                   Popularity
+
                   <input
                     name="popularity"
                     type="number"
@@ -930,11 +1361,12 @@ export default function AdminPanel({ onLogout }) {
                   disabled={saving}
                 >
                   <Save size={16} />
+
                   {saving
                     ? "Saving..."
                     : editingProduct
-                    ? "Update Product"
-                    : "Save Product"}
+                      ? "Update Product"
+                      : "Save Product"}
                 </button>
               </div>
             </form>

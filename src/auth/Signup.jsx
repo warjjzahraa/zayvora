@@ -277,7 +277,7 @@ export default function Signup() {
             type="button"
             onClick={handleResendConfirmation}
             disabled={resendLoading}
-            className="forgot-password"
+            className="resend-confirmation-btn"
           >
             {resendLoading ? "SENDING..." : "RESEND CONFIRMATION EMAIL"}
           </button>

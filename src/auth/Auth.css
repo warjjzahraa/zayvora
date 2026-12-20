@@ -356,3 +356,30 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+.resend-confirmation-btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 12px 0 20px;
+  padding: 14px 18px;
+  background: #fff8f5;
+  color: #182b42;
+  border: 1px solid #182b42;
+  border-radius: 0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.resend-confirmation-btn:hover:not(:disabled) {
+  background: #182b42;
+  color: #fff8f5;
+}
+
+.resend-confirmation-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

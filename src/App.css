@@ -3368,3 +3368,662 @@ body {
 .hero-button {
   border-radius: 25px !important;
 }
+
+/* ZAYVORA — Compact Discover Collection Button */
+
+/* Laptop and desktop */
+.hero-copy .hero-button,
+.discover-collection {
+  padding: 8px 16px !important;
+  font-size: 9px !important;
+  letter-spacing: 1.2px !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+  width: auto !important;
+  border-radius: 25px !important;
+}
+
+/* Mobile — smaller than laptop */
+@media (max-width: 768px) {
+  .hero-copy .hero-button,
+  .discover-collection {
+    padding: 6px 11px !important;
+    font-size: 7px !important;
+    letter-spacing: 0.8px !important;
+    gap: 5px !important;
+  }
+}
+
+.checkout-form-card {
+  max-width: 650px;
+  width: 100%;
+  margin: 40px auto;
+  text-align: left;
+}
+
+.checkout-intro {
+  color: #777;
+  margin-bottom: 28px;
+}
+
+.checkout-section {
+  margin: 30px 0;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #e8e1dc;
+}
+
+.checkout-section h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+
+.checkout-section label {
+  display: block;
+  margin: 16px 0 7px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.checkout-section input,
+.checkout-section textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #ded8d3;
+  background: #fff;
+  color: #252525;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.checkout-section input:focus,
+.checkout-section textarea:focus {
+  border-color: #ad7d83;
+}
+
+.checkout-section input[readonly] {
+  background: #f5f2ef;
+  color: #777;
+}
+
+.checkout-payment {
+  padding: 18px;
+  background: #f7f3f0;
+  border: 1px solid #e8e1dc;
+}
+
+.checkout-payment p,
+.checkout-small-note {
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+.checkout-error {
+  color: #b42318;
+  background: #fff0ee;
+  padding: 12px;
+  font-size: 13px;
+  margin: 18px 0;
+}
+
+.checkout-success {
+  text-align: center;
+}
+
+.checkout-success h1 {
+  margin-top: 20px;
+}
+
+.checkout-success h3 {
+  color: #ad7d83;
+  margin: 20px 0;
+}
+
+.checkout-form-card .bag-checkout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .checkout-form-card {
+    padding: 22px 16px;
+    margin: 15px auto;
+  }
+
+  .checkout-section h2 {
+    font-size: 22px;
+  }
+}
+.checkout-city-select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #d8d0cc;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #252525;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.checkout-city-select:focus {
+  border-color: #ad7d83;
+  box-shadow: 0 0 0 2px rgba(173, 125, 131, 0.12);
+}
+
+/* =================================
+   ZAYVORA CHECKOUT PAGE
+================================= */
+
+.checkout-page {
+  min-height: 100vh;
+  padding: 70px 20px;
+  background: #fff8f5;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+
+.checkout-card {
+  width: 100%;
+  max-width: 850px;
+  padding: 45px;
+  background: #ffffff;
+  border: 1px solid #eee5e2;
+  box-shadow: 0 15px 45px rgba(20, 38, 61, 0.07);
+  box-sizing: border-box;
+}
+
+.checkout-form-card {
+  max-width: 850px;
+}
+
+.checkout-card .eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: #ad7d83;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.checkout-card h1 {
+  margin: 0 0 12px;
+  color: #182b42;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 48px;
+  font-weight: 500;
+}
+
+.checkout-intro {
+  margin-bottom: 35px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Sections */
+
+.checkout-section {
+  margin-top: 32px;
+  padding-top: 25px;
+  border-top: 1px solid #eee5e2;
+}
+
+.checkout-section h2 {
+  margin: 0 0 22px;
+  color: #182b42;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 27px;
+  font-weight: 500;
+}
+
+/* Labels */
+
+.checkout-section label {
+  display: block;
+  margin: 17px 0 8px;
+  color: #252525;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Inputs */
+
+.checkout-section input,
+.checkout-section textarea,
+.checkout-section select {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #ded7d3;
+  border-radius: 3px;
+  background: #fff;
+  color: #252525;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.checkout-section input:focus,
+.checkout-section textarea:focus,
+.checkout-section select:focus {
+  outline: none;
+  border-color: #ad7d83;
+  box-shadow: 0 0 0 3px rgba(173, 125, 131, 0.10);
+}
+
+.checkout-section input[readonly] {
+  background: #f7f5f3;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.checkout-section textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* City Dropdown */
+
+.checkout-city-select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #ded7d3;
+  border-radius: 3px;
+  background: #fff;
+  color: #252525;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.checkout-city-select:focus {
+  outline: none;
+  border-color: #ad7d83;
+  box-shadow: 0 0 0 3px rgba(173, 125, 131, 0.10);
+}
+
+/* Discount Note */
+
+.checkout-small-note {
+  margin-top: 9px;
+  color: #888;
+  font-size: 12px;
+}
+
+/* Order Items */
+
+.checkout-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid #eee5e2;
+}
+
+.checkout-item img {
+  width: 85px;
+  height: 100px;
+  object-fit: cover;
+  background: #f5f0ed;
+}
+
+.checkout-item h3 {
+  margin: 0 0 8px;
+  color: #182b42;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.checkout-item p {
+  margin: 0 0 8px;
+  color: #777;
+  font-size: 13px;
+}
+
+.checkout-item strong {
+  color: #ad7d83;
+  font-size: 14px;
+}
+
+/* Subtotal and Delivery */
+
+.checkout-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  color: #536a80;
+  font-size: 14px;
+  border-bottom: 1px solid #eee5e2;
+}
+
+.checkout-price-row strong {
+  color: #252525;
+  font-weight: 600;
+}
+
+/* Grand Total */
+
+.checkout-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 0;
+  margin-top: 8px;
+  border-top: 1px solid #d8d0cc;
+  color: #182b42;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.checkout-total strong {
+  color: #ad7d83;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* Payment */
+
+.checkout-payment {
+  padding: 20px;
+  background: #fff8f5;
+  border: 1px solid #eee5e2;
+}
+
+.checkout-payment strong {
+  color: #182b42;
+  font-size: 15px;
+}
+
+.checkout-payment p {
+  margin: 7px 0 0;
+  color: #777;
+  font-size: 13px;
+}
+
+/* Place Order Button */
+
+.checkout-page .bag-checkout {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 25px;
+  padding: 15px 20px;
+  border: 1px solid #182b42;
+  border-radius: 2px;
+  background: #182b42;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.checkout-page .bag-checkout:hover {
+  background: #ad7d83;
+  border-color: #ad7d83;
+}
+
+.checkout-page .bag-checkout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Error */
+
+.checkout-error {
+  padding: 13px 15px;
+  margin-top: 20px;
+  background: #fff0f0;
+  border-left: 3px solid #c45b5b;
+  color: #a33a3a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Success Screen */
+
+.checkout-success {
+  max-width: 600px;
+  margin: 50px auto;
+  text-align: center;
+}
+
+.checkout-success h1 {
+  font-size: 55px;
+}
+
+.checkout-success h3 {
+  color: #ad7d83;
+  font-size: 20px;
+}
+
+.checkout-success p {
+  color: #777;
+  line-height: 1.8;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+  .checkout-page {
+    padding: 30px 14px;
+  }
+
+  .checkout-card {
+    padding: 25px 18px;
+  }
+
+  .checkout-card h1 {
+    font-size: 39px;
+  }
+
+  .checkout-section h2 {
+    font-size: 24px;
+  }
+
+  .checkout-item {
+    gap: 13px;
+  }
+
+  .checkout-item img {
+    width: 70px;
+    height: 85px;
+  }
+
+  .checkout-total {
+    font-size: 13px;
+  }
+
+  .checkout-total strong {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .checkout-card {
+    padding: 22px 14px;
+  }
+
+  .checkout-card h1 {
+    font-size: 34px;
+  }
+
+  .checkout-item h3 {
+    font-size: 18px;
+  }
+}
+
+/* Compact Checkout Design */
+
+.checkout-card {
+  max-width: 700px;
+  padding: 32px;
+}
+
+.checkout-page {
+  padding: 45px 20px;
+}
+
+.checkout-card h1 {
+  font-size: 40px;
+}
+
+.checkout-intro {
+  margin-bottom: 25px;
+  font-size: 13px;
+}
+
+.checkout-section {
+  margin-top: 23px;
+  padding-top: 19px;
+}
+
+.checkout-section h2 {
+  font-size: 23px;
+  margin-bottom: 16px;
+}
+
+.checkout-section input,
+.checkout-section textarea,
+.checkout-section select {
+  padding: 11px 13px;
+  font-size: 13px;
+}
+
+.checkout-section label {
+  margin: 13px 0 7px;
+  font-size: 12px;
+}
+
+.checkout-item {
+  padding: 13px 0;
+  gap: 15px;
+}
+
+.checkout-item img {
+  width: 70px;
+  height: 80px;
+}
+
+.checkout-item h3 {
+  font-size: 19px;
+}
+
+.checkout-price-row {
+  padding: 11px 0;
+  font-size: 13px;
+}
+
+.checkout-total {
+  padding: 15px 0;
+  font-size: 14px;
+}
+
+.checkout-total strong {
+  font-size: 18px;
+}
+
+.checkout-page .bag-checkout {
+  min-height: 48px;
+  padding: 12px;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  .checkout-card {
+    padding: 22px 16px;
+  }
+
+  .checkout-card h1 {
+    font-size: 34px;
+  }
+}
+
+.checkout-section,
+.checkout-item,
+.checkout-price-row,
+.checkout-total {
+  border: none !important;
+}
+
+.checkout-section {
+  padding-top: 12px;
+}
+
+.checkout-item {
+  padding: 12px 0;
+}
+
+.checkout-price-row {
+  padding: 9px 0;
+}
+
+.checkout-total {
+  padding: 14px 0;
+}
+
+.checkout-discount input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e8bfc2;
+  background: #fff8f5;
+  box-sizing: border-box;
+}
+
+.discount-success {
+  color: #477b60;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.discount-error {
+  color: #b34d4d;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.resend-confirmation-btn {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 13px 18px;
+  background: #fff8f5;
+  color: #182b42;
+  border: 1px solid #182b42;
+  border-radius: 0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.resend-confirmation-btn:hover {
+  background: #182b42;
+  color: #fff8f5;
+}
+
+.resend-confirmation-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
